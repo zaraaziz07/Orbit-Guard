@@ -1,4 +1,5 @@
-from globe import make_globe
+from globe import make_globe, make_globe_html
+import streamlit.components.v1 as components
 import streamlit as st
 from data_loader import load_data
 
@@ -32,7 +33,10 @@ tab1, tab2, tab3, tab4 = st.tabs(["Orbit Map", "Risk Checker", "Ask Mission Cont
 with tab1:
     st.subheader("Where Earth orbit is crowded")
     sample = df.sample(4000, random_state=1)
-    st.plotly_chart(make_globe(sample), use_container_width=True)
+    globe_fig = make_globe(sample)
+    globe_html = make_globe_html(globe_fig)
+
+    components.html(globe_html, height=540, scrolling=False)
     st.caption("Heights and tilts come from the catalog. The position around each ring is random, because the catalog has no live positions.")
     st.dataframe(df[["OBJECT_NAME", "PERIGEE", "INCLINATION", "CROWDING", "CLUSTER", "RISK"]].head(10))
 
