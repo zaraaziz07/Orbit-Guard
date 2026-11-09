@@ -1,3 +1,4 @@
+from globe import make_globe
 import streamlit as st
 from data_loader import load_data
 
@@ -26,4 +27,23 @@ for col, number, label in cards:
         unsafe_allow_html=True,
     )
 
-st.dataframe(df[["OBJECT_NAME", "PERIGEE", "INCLINATION", "CROWDING", "CLUSTER", "RISK"]].head(10))
+tab1, tab2, tab3, tab4 = st.tabs(["Orbit Map", "Risk Checker", "Ask Mission Control", "Model Lab"])
+
+with tab1:
+    st.subheader("Where Earth orbit is crowded")
+    sample = df.sample(4000, random_state=1)
+    st.plotly_chart(make_globe(sample), use_container_width=True)
+    st.caption("Heights and tilts come from the catalog. The position around each ring is random, because the catalog has no live positions.")
+    st.dataframe(df[["OBJECT_NAME", "PERIGEE", "INCLINATION", "CROWDING", "CLUSTER", "RISK"]].head(10))
+
+with tab2:
+    st.subheader("Risk Checker")
+    st.info("Object dropdown, risk gauge and 5 neighbours will go here.")
+
+with tab3:
+    st.subheader("Ask Mission Control")
+    st.info("The Gemini chat will go here.")
+
+with tab4:
+    st.subheader("Model Lab")
+    st.info("Part 2 evaluation images will go here.")
