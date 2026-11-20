@@ -19,7 +19,7 @@ st.caption("Orbital congestion and collision risk explorer")
 c1, c2, c3 = st.columns(3)
 cards = [
     (c1, f"{n_objects:,}", "Objects tracked"),
-    (c2, f"{n_zones}", "Crowded zones (placeholder)"),
+    (c2, f"{n_zones}", "Crowded zones (DBSCAN)"),
     (c3, f"{n_flagged:,}", "Objects on close approach lists"),
 ]
 for col, number, label in cards:
@@ -38,7 +38,7 @@ with tab1:
 
     components.html(globe_html, height=540, scrolling=False)
     st.caption("Heights and tilts come from the catalog. The position around each ring is random, because the catalog has no live positions.")
-    st.dataframe(df[["OBJECT_NAME", "PERIGEE", "INCLINATION", "CROWDING", "CLUSTER", "RISK"]].head(10))
+    st.dataframe(df[["OBJECT_NAME", "PERIGEE", "INCLINATION", "CROWDING", "CLUSTER", "RISK_PROB", "RISK"]].head(10))
 
 with tab2:
     st.subheader("Risk Checker")

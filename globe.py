@@ -85,7 +85,7 @@ def make_globe(df):
         y=y[~is_zone],
         z=z[~is_zone],
         mode="markers",
-        marker=dict(size=1.5, color="#9AA4C8", opacity=0.35),
+        marker=dict(size=0.8, color="#9AA4C8", opacity=0.25),
         text=names[~is_zone],
         hoverinfo="text",
     )
@@ -95,7 +95,7 @@ def make_globe(df):
         y=y[is_zone],
         z=z[is_zone],
         mode="markers",
-        marker=dict(size=2.5, color=codes[is_zone], colorscale="Turbo"),
+        marker=dict(size=1.2, color=codes[is_zone], colorscale="Turbo", opacity=0.65),
         text=names[is_zone],
         hoverinfo="text",
     )
