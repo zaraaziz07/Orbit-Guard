@@ -85,7 +85,7 @@ def make_globe(df):
         y=y[~is_zone],
         z=z[~is_zone],
         mode="markers",
-        marker=dict(size=0.8, color="#9AA4C8", opacity=0.25),
+        marker=dict(size=1.0, color="#9AA4C8", opacity=0.25),
         text=names[~is_zone],
         hoverinfo="text",
     )
@@ -114,7 +114,7 @@ def make_globe(df):
             camera=dict(eye=dict(x=1.8, y=0.5, z=0.0)),
         ),
         margin=dict(l=0, r=0, t=0, b=0),
-        height=480,
+        height=620,
         showlegend=False,
     )
 
