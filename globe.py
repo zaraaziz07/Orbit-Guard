@@ -121,84 +121,42 @@ def make_globe(df):
     return fig
 
 
+
 def make_globe_html(fig):
-    # Convert the existing Plotly figure into HTML.
     globe_html = pio.to_html(
         fig,
         full_html=False,
         include_plotlyjs="cdn",
-        config={"responsive": True},
+        config={"responsive": True, "displayModeBar": False},
         div_id="orbitguard-globe",
     )
 
-    # Add JavaScript controls and rotation.
-    controls = """
-    <div style="text-align:center; margin-top:8px;">
-        <button id="rotateButton"
-            style="background:#1769AA; color:white; border:0;
-            padding:9px 22px; border-radius:7px; cursor:pointer;">
-            Pause Rotation
-        </button>
-
-      
-    </div>
-
+    script = """
     <script>
         const globe = document.getElementById("orbitguard-globe");
-        const rotateButton = document.getElementById("rotateButton");
-
         let angle = 0;
-        let rotationTimer = null;
-        let rotating = true;
+        let timer = null;
 
         function rotateGlobe() {
-           angle += 0.006;
-
+            angle += 0.006;
             Plotly.relayout(globe, {
-                "scene.camera.eye": {
-                    x: 1.8 * Math.cos(angle),
-                    y: 0.5,
-                    z: 1.8 * Math.sin(angle)
-                }
+                "scene.camera.eye": {x: 1.8 * Math.cos(angle), y: 0.5, z: 1.8 * Math.sin(angle)}
             });
         }
+        function start() { if (timer === null) { timer = setInterval(rotateGlobe, 50); } }
+        function stop() { clearInterval(timer); timer = null; }
 
-        function startRotation() {
-            if (rotationTimer !== null) {
-                return;
-            }
-
-            rotating = true;
-            rotateButton.textContent = "Pause Rotation";
-
-            rotationTimer = setInterval(rotateGlobe, 50);
-        }
-
-        function stopRotation() {
-            clearInterval(rotationTimer);
-            rotationTimer = null;
-            rotating = false;
-            rotateButton.textContent = "Resume Rotation";
-        }
-
-        rotateButton.addEventListener("click", function() {
-            if (rotating) {
-                stopRotation();
-            } else {
-                startRotation();
-            }
+        globe.addEventListener("mouseenter", stop);
+        globe.addEventListener("mouseleave", function () {
+            const eye = globe.layout.scene.camera.eye;
+            angle = Math.atan2(eye.z, eye.x);
+            start();
         });
 
         function waitForGlobe() {
-            if (globe && globe._fullLayout) {
-                startRotation();
-            } else {
-                setTimeout(waitForGlobe, 100);
-            }
+            if (globe && globe._fullLayout) { start(); } else { setTimeout(waitForGlobe, 100); }
         }
-
         waitForGlobe();
     </script>
     """
-
-    return globe_html + controls
+    return globe_html + script

@@ -25,22 +25,12 @@ n_objects = len(df)
 n_flagged = int(df["FLAGGED"].sum())
 n_zones = df.loc[df["CLUSTER"] != "Noise", "CLUSTER"].nunique()
 
-html("""
-<div class="topbar">
-    <div class="brand">
-        <span class="brand-icon">✦</span>
-        <span>ORBIT<span class="brand-highlight">GUARD</span></span>
-    </div>
-    <div class="live-status"><span class="status-dot"></span>CATALOG DATA</div>
-</div>
-""")
-
 tab1, tab2, tab3, tab4 = st.tabs([
     "◉  Orbit Map", "⌖  Risk Checker", "✧  Ask Mission Control", "▤  Model Lab"
 ])
 
 with tab1:
-    left, right = st.columns([1, 1.15], gap="large")
+    left, right = st.columns([1, 1.1], gap="large", vertical_alignment="center")
 
     with left:
         html("""
@@ -53,36 +43,33 @@ with tab1:
                 regions and see which objects are likely to appear on
                 close-approach lists.
             </p>
-            <div class="hero-note"><span class="note-icon">✦</span>Mapping the space around our planet.</div>
         </div>
         """)
 
+        c1, c2, c3 = st.columns(3, gap="small")
+        metrics = [
+            (c1, "◈", f"{n_objects:,}", "OBJECTS TRACKED", "cyan"),
+            (c2, "◎", f"{n_zones:,}", "CROWDED ZONES", "green"),
+            (c3, "△", f"{n_flagged:,}", "FLAGGED OBJECTS", "amber"),
+        ]
+        for col, symbol, number, label, color in metrics:
+            with col:
+                html(f"""
+                <div class="metric-card {color}">
+                    <div class="metric-symbol">{symbol}</div>
+                    <div class="metric-number">{number}</div>
+                    <div class="metric-label">{label}</div>
+                </div>
+                """)
+
     with right:
         sample = df.sample(n=min(4000, len(df)), random_state=1)
-        components.html(make_globe_html(make_globe(sample)), height=650, scrolling=False)
-
-    html('<div class="section-heading"><span>MISSION OVERVIEW</span><div class="heading-line"></div></div>')
-
-    c1, c2, c3 = st.columns(3, gap="medium")
-    metrics = [
-        (c1, "◈", f"{n_objects:,}", "OBJECTS TRACKED", "cyan"),
-        (c2, "◎", f"{n_zones:,}", "CROWDED ZONES", "green"),
-        (c3, "△", f"{n_flagged:,}", "ON CLOSE-APPROACH LISTS", "amber"),
-    ]
-    for col, symbol, number, label, color in metrics:
-        with col:
-            html(f"""
-            <div class="metric-card {color}">
-                <div class="metric-symbol">{symbol}</div>
-                <div class="metric-number">{number}</div>
-                <div class="metric-label">{label}</div>
-            </div>
-            """)
+        components.html(make_globe_html(make_globe(sample)), height=560, scrolling=False)
 
     html("""
     <div class="data-disclaimer"><span>ⓘ</span>
-        Orbital heights and tilts come from the project dataset. The position of each
-        object around its orbit is random, because the catalog has no live positions.
+        Heights and tilts come from the project dataset. The position of each object
+        around its orbit is random, because the catalog has no live positions.
     </div>
     """)
 
