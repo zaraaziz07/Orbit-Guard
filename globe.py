@@ -1,6 +1,8 @@
 import numpy as np
 import plotly.graph_objects as go
 import plotly.io as pio
+import base64
+from pathlib import Path
 from PIL import Image
 
 
@@ -121,6 +123,13 @@ def make_globe(df):
     return fig
 
 
+def _sat_img(path, css):
+    p = Path(path)
+    if not p.exists():
+        return ""  # no image file: the globe still works without satellites
+    data = base64.b64encode(p.read_bytes()).decode()
+    return f'<img class="sat" src="data:image/png;base64,{data}" style="{css}">'
+
 
 def make_globe_html(fig):
     globe_html = pio.to_html(
@@ -130,6 +139,28 @@ def make_globe_html(fig):
         config={"responsive": True, "displayModeBar": False},
         div_id="orbitguard-globe",
     )
+
+    sats = (
+        _sat_img("assets/satellite_left.png", "left:4%; top:12%; width:92px;")
+        + _sat_img("assets/satellite_right.png", "right:3%; top:7%; width:124px; animation-delay:-3s;")
+    )
+
+    style = """
+    <style>
+        body { margin: 0; background: transparent; overflow: hidden; }
+        .sat {
+            position: absolute;
+            pointer-events: none;
+            z-index: 5;
+            filter: drop-shadow(0 0 10px rgba(84, 217, 233, 0.35));
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+    </style>
+    """
 
     script = """
     <script>
@@ -159,4 +190,4 @@ def make_globe_html(fig):
         waitForGlobe();
     </script>
     """
-    return globe_html + script
+    return style + '<div style="position:relative;">' + globe_html + sats + "</div>" + script

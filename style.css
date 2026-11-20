@@ -33,60 +33,46 @@ header[data-testid="stHeader"],
 .stAppDeployButton,
 footer { display: none !important; }
 
-/* PAGE WIDTH AND SPACING */
+/* PAGE SPACING */
 .block-container {
     max-width: 1450px;
-    padding: 1.2rem 2rem 2rem;
+    padding: 0.8rem 2rem 1rem;
     position: relative;
     z-index: 1;
 }
 
-/* NAVIGATION PILLS */
+/* TOP NAVIGATION (larger pills) */
 .stTabs [data-baseweb="tab-list"] {
-    gap: 12px;
-    padding: 4px 0 24px;
+    gap: 16px;
+    padding: 6px 0 18px;
     border: none !important;
-    align-items: center;
-    flex-wrap: wrap;
-}
-.stTabs [data-baseweb="tab-list"]::after {
-    content: "● CATALOG DATA";
-    margin-left: auto;
-    padding: 9px 18px;
-    border: 1px solid rgba(57, 217, 160, 0.45);
-    border-radius: 999px;
-    background: rgba(57, 217, 160, 0.08);
-    color: #39D9A0;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1px;
 }
 .stTabs [data-baseweb="tab-highlight"],
 .stTabs [data-baseweb="tab-border"] { display: none !important; }
 
 .stTabs button[data-baseweb="tab"] {
     height: auto !important;
-    padding: 12px 26px !important;
+    padding: 16px 34px !important;
     background: rgba(12, 22, 38, 0.9) !important;
     border: 1px solid #2C7FA3 !important;
     border-radius: 999px !important;
-    box-shadow: 0 0 14px rgba(40, 140, 180, 0.22);
+    box-shadow: 0 0 16px rgba(40, 140, 180, 0.25);
     transition: all 0.2s ease;
 }
 .stTabs button[data-baseweb="tab"] p {
     color: #B8CCE0 !important;
-    font-size: 15px !important;
+    font-size: 18px !important;
     font-weight: 700 !important;
     margin: 0 !important;
 }
 .stTabs button[data-baseweb="tab"]:hover {
     border-color: #54D9E9 !important;
-    box-shadow: 0 0 20px rgba(84, 217, 233, 0.35);
+    box-shadow: 0 0 22px rgba(84, 217, 233, 0.4);
 }
 .stTabs button[data-baseweb="tab"][aria-selected="true"] {
     background: linear-gradient(135deg, #124A66, #0E2F4A) !important;
     border-color: #54D9E9 !important;
-    box-shadow: 0 0 24px rgba(84, 217, 233, 0.5);
+    box-shadow: 0 0 26px rgba(84, 217, 233, 0.5);
 }
 .stTabs button[data-baseweb="tab"][aria-selected="true"] p { color: #E9FBFF !important; }
 
@@ -172,7 +158,7 @@ footer { display: none !important; }
 .green .metric-symbol { color: #4DD9A0; }
 .amber .metric-symbol { color: #F4C45F; }
 
-/* BOTTOM: NOTE AND CATALOG */
+/* NOTE AND CATALOG */
 .data-disclaimer {
     margin-top: 6px;
     padding: 10px 16px;
@@ -202,9 +188,8 @@ p { color: #A8B7C9; }
 
 /* MOBILE */
 @media (max-width: 768px) {
-    .block-container { padding: 1rem 0.8rem; }
+    .block-container { padding: 0.6rem 0.8rem 1rem; }
     .hero-copy h1.hero-title { font-size: 46px; }
-    .stTabs button[data-baseweb="tab"] { padding: 8px 14px !important; }
+    .stTabs button[data-baseweb="tab"] { padding: 10px 14px !important; }
     .stTabs button[data-baseweb="tab"] p { font-size: 12px !important; }
-    .stTabs [data-baseweb="tab-list"]::after { display: none; }
 }

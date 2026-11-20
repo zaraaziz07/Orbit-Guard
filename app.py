@@ -66,18 +66,14 @@ with tab1:
         sample = df.sample(n=min(4000, len(df)), random_state=1)
         components.html(make_globe_html(make_globe(sample)), height=560, scrolling=False)
 
-    html("""
-    <div class="data-disclaimer"><span>ⓘ</span>
-        Heights and tilts come from the project dataset. The position of each object
-        around its orbit is random, because the catalog has no live positions.
-    </div>
-    """)
 
     with st.expander("Explore satellite catalog"):
         st.dataframe(
-            df[["OBJECT_NAME", "PERIGEE", "INCLINATION", "CROWDING", "CLUSTER", "RISK_PROB", "RISK"]].head(10),
+            df[["OBJECT_NAME", "NORAD_CAT_ID", "OBJECT_TYPE", "PERIGEE", "INCLINATION",
+                "CROWDING", "CLUSTER", "RISK_PROB", "RISK"]],
             use_container_width=True,
             hide_index=True,
+            height=320,
         )
 
 with tab2:
