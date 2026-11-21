@@ -6,6 +6,12 @@ from globe import make_globe, make_globe_html
 from data_loader import load_data
 from html import escape as html_escape
 
+import pandas as pd
+from risk_tools import (
+    LEVEL_COLORS, MODEL_RESULTS, SUMMARY_ROWS, confusion_fig, flag_rate_fig,
+    gauge_fig, get_neighbours, importance_fig, metrics_from_cm, show_image,
+)
+
 st.set_page_config(
     page_title="OrbitGuard | Orbital Intelligence",
     page_icon="🛰️",
@@ -80,8 +86,112 @@ with tab1:
 
 with tab2:
     st.markdown("## Risk Checker")
-    st.caption("Investigate individual orbital objects and their risk indicators.")
-    st.info("Risk Checker interface is under development.")
+    st.caption("Search any object to see its close-approach listing score and its closest orbital neighbours.")
+ 
+    rc1, rc2 = st.columns(2, gap="large")
+    rc_search = rc1.text_input("Search an object (name or NORAD ID)", key="rc_search")
+ 
+    if rc_search:
+        rc_hits = df[
+            df["OBJECT_NAME"].str.contains(rc_search, case=False, na=False)
+            | (df["NORAD_CAT_ID"].astype(str) == rc_search.strip())
+        ]
+    else:
+        rc_hits = df.sort_values("RISK_PROB", ascending=False)
+    rc_hits = rc_hits.head(50)
+ 
+    if rc_hits.empty:
+        st.warning("No object found.")
+    else:
+        rc_pick = rc2.selectbox(
+            "Matching objects",
+            rc_hits.index,
+            format_func=lambda i: f"{rc_hits.loc[i, 'OBJECT_NAME']} ({rc_hits.loc[i, 'NORAD_CAT_ID']})",
+            key="rc_pick",
+        )
+        obj = df.loc[rc_pick]
+        score = float(obj["RISK_PROB"])
+        level = str(obj["RISK"])
+        color = LEVEL_COLORS.get(level, "#38BDF8")
+        higher_than = float((df["RISK_PROB"] < score).mean())
+        dense = obj["CROWDING"] >= df["CROWDING"].quantile(0.75)
+ 
+        left, right = st.columns([1, 1.5], gap="large")
+ 
+        with left:
+            st.plotly_chart(gauge_fig(score, level), use_container_width=True)
+            html(f"""
+            <div style="text-align:center; margin-top:-10px;">
+                <span style="display:inline-block; padding:6px 18px; border-radius:999px;
+                             border:1px solid {color}; color:{color}; font-weight:700;
+                             letter-spacing:1px;">{html_escape(level.upper())} RISK</span>
+                <div style="color:#8DA5C2; font-size:13px; margin-top:10px;">
+                    Higher than {higher_than:.0%} of all tracked objects
+                </div>
+            </div>
+            """)
+            if dense:
+                html(f"""
+                <div style="margin-top:16px; padding:12px 14px; border-radius:12px;
+                            background:rgba(251,113,133,0.1); border:1px solid rgba(251,113,133,0.45);
+                            color:#FDA4AF; font-size:13px;">
+                    <b>High-density region.</b> {int(obj["CROWDING"]):,} objects share this
+                    altitude and inclination box.
+                </div>
+                """)
+            else:
+                html(f"""
+                <div style="margin-top:16px; padding:12px 14px; border-radius:12px;
+                            background:rgba(52,211,153,0.08); border:1px solid rgba(52,211,153,0.35);
+                            color:#6EE7B7; font-size:13px;">
+                    Not in the most crowded quarter of orbits ({int(obj["CROWDING"]):,} objects in its box).
+                </div>
+                """)
+            st.caption("The score is the estimated chance of appearing on a close-approach list. "
+                       "It is not a collision probability.")
+ 
+        with right:
+            html(f"""
+            <div style="background:linear-gradient(145deg,#101B2C,#0B1422);
+                        border:1px solid rgba(120,160,200,0.25); border-radius:16px; padding:18px;">
+                <div style="font-size:11px; letter-spacing:2px; color:#8DA5C2;">OBJECT DETAILS</div>
+                <div style="font-size:22px; font-weight:700; color:#F1F5F9; margin:6px 0 2px;">
+                    {html_escape(str(obj["OBJECT_NAME"]))}
+                </div>
+                <div style="font-size:12px; color:#8DA5C2;">
+                    NORAD ID: {int(obj["NORAD_CAT_ID"])} · {html_escape(str(obj["OBJECT_TYPE"]))}
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:16px;">
+                    <div><div style="color:#8195AD; font-size:11px;">PERIGEE</div>
+                         <div style="color:#E2E8F0; font-weight:600;">{obj["PERIGEE"]:,.1f} km</div></div>
+                    <div><div style="color:#8195AD; font-size:11px;">APOGEE</div>
+                         <div style="color:#E2E8F0; font-weight:600;">{obj["APOGEE"]:,.1f} km</div></div>
+                    <div><div style="color:#8195AD; font-size:11px;">INCLINATION</div>
+                         <div style="color:#E2E8F0; font-weight:600;">{obj["INCLINATION"]:.2f}°</div></div>
+                    <div><div style="color:#8195AD; font-size:11px;">AGE</div>
+                         <div style="color:#E2E8F0; font-weight:600;">{int(obj["AGE"])} years</div></div>
+                    <div><div style="color:#8195AD; font-size:11px;">SIZE</div>
+                         <div style="color:#E2E8F0; font-weight:600;">{html_escape(str(obj["SIZE"]))}</div></div>
+                    <div><div style="color:#8195AD; font-size:11px;">ON CLOSE-APPROACH LIST</div>
+                         <div style="color:#E2E8F0; font-weight:600;">{"Yes" if obj["FLAGGED"] == 1 else "No"}</div></div>
+                </div>
+                <div style="margin-top:14px; padding-top:10px; border-top:1px solid rgba(120,160,200,0.2);">
+                    <div style="font-size:11px; color:#8195AD;">ORBITAL ZONE</div>
+                    <div style="color:#38BDF8; font-weight:600; margin-top:3px;">
+                        {html_escape(str(obj["CLUSTER"]))}
+                    </div>
+                </div>
+            </div>
+            """)
+ 
+            st.markdown("##### 5 nearest neighbours")
+            st.caption("Closest objects by orbit shape (perigee, apogee, inclination, eccentricity). "
+                       "Smaller distance means a more similar orbit.")
+            st.dataframe(
+                get_neighbours(df, rc_pick),
+                use_container_width=True,
+                hide_index=True,
+            )
 
 
 
@@ -308,5 +418,74 @@ with tab3:
 
 with tab4:
     st.markdown("## Model Lab")
-    st.caption("Explore machine learning performance and evaluation.")
-    st.info("Model Lab interface is under development.")
+    st.caption("Results from the machine learning part, measured on a held-out test set.")
+ 
+    acc, prec, rec, f1 = metrics_from_cm(MODEL_RESULTS["cm"])
+    m_cols = st.columns(4, gap="small")
+    m_cards = [
+        ("◎", f"{acc:.3f}", "ACCURACY", "cyan"),
+        ("△", f"{prec:.3f}", "PRECISION", "amber"),
+        ("◈", f"{rec:.3f}", "RECALL", "green"),
+        ("✦", f"{f1:.3f}", "F1 SCORE", "cyan"),
+    ]
+    for col, (symbol, number, label, cls) in zip(m_cols, m_cards):
+        with col:
+            html(f"""
+            <div class="metric-card {cls}">
+                <div class="metric-symbol">{symbol}</div>
+                <div class="metric-number">{number}</div>
+                <div class="metric-label">{label}</div>
+            </div>
+            """)
+ 
+    st.caption(
+        f"Random Forest on 6,296 held-out objects. 5-fold cross-validation F1: "
+        f"{MODEL_RESULTS['cv_f1_mean']:.3f} ± {MODEL_RESULTS['cv_f1_std']:.3f}. "
+        f"Only about 19% of objects are flagged, so always guessing 'not flagged' would score "
+        f"{MODEL_RESULTS['baseline_accuracy']:.3f} accuracy. For that reason recall and F1 matter more here: "
+        f"the forest finds {rec:.0%} of flagged objects, but about {1 - prec:.0%} of its flags are false alarms."
+    )
+ 
+    g1, g2 = st.columns(2, gap="large")
+    with g1:
+        st.plotly_chart(confusion_fig(MODEL_RESULTS["cm"]), use_container_width=True)
+    with g2:
+        st.plotly_chart(importance_fig(MODEL_RESULTS["importance"]), use_container_width=True)
+ 
+    g3, g4 = st.columns(2, gap="large")
+    with g3:
+        st.plotly_chart(
+            flag_rate_fig(MODEL_RESULTS["flag_rate"], MODEL_RESULTS["level_counts"]),
+            use_container_width=True,
+        )
+        st.caption("Scores were calculated for all objects, including most the model trained on, "
+                   "so this chart is optimistic. The test results above are the honest ones.")
+    with g4:
+        st.markdown("##### What each model does")
+        st.dataframe(
+            pd.DataFrame(SUMMARY_ROWS, columns=["Model", "Task", "Setting", "Result"]),
+            use_container_width=True,
+            hide_index=True,
+        )
+ 
+    st.markdown("##### More figures")
+    view = st.radio(
+        "Figure",
+        ["Crowded zones", "KNN and K", "PCA", "Regression"],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
+    if view == "Crowded zones":
+        i1, i2 = st.columns(2, gap="large")
+        with i1:
+            show_image("orbit_map.png", "DBSCAN zones: inclination against perigee")
+        with i2:
+            show_image("k_distance.png", "k-distance plot used to choose eps = 0.15")
+    elif view == "KNN and K":
+        show_image("knn_accuracy_vs_k.png", "KNN classifier: accuracy against K")
+    elif view == "PCA":
+        show_image("pca.png", "PCA: two components explain 54% of the variance")
+    else:
+        show_image("regression_pred_vs_actual.png", "Linear regression: predicted against actual log10 probability")
+        st.caption("Linear regression (minimum range and relative speed) reaches R2 0.122, against -0.001 "
+                   "for the baseline, and 0.200 with a log range. The fit is weak, and we report it as it is.")
