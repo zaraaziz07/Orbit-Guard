@@ -84,114 +84,238 @@ with tab1:
             height=320,
         )
 
+
+
+
 with tab2:
     st.markdown("## Risk Checker")
-    st.caption("Search any object to see its close-approach listing score and its closest orbital neighbours.")
- 
-    rc1, rc2 = st.columns(2, gap="large")
-    rc_search = rc1.text_input("Search an object (name or NORAD ID)", key="rc_search")
- 
+    st.caption(
+        "Search and analyse orbital objects to understand their "
+        "close-approach listing risk and orbital characteristics."
+    )
+
+    # SEARCH AREA
+    search_col, select_col = st.columns([1, 1.35], gap="large")
+
+    with search_col:
+        rc_search = st.text_input(
+            "Search by name or NORAD ID",
+            key="rc_search",
+            placeholder="e.g. STARLINK or 25544",
+        )
+
     if rc_search:
         rc_hits = df[
-            df["OBJECT_NAME"].str.contains(rc_search, case=False, na=False)
+            df["OBJECT_NAME"].str.contains(
+                rc_search, case=False, na=False, regex=False
+            )
             | (df["NORAD_CAT_ID"].astype(str) == rc_search.strip())
         ]
     else:
         rc_hits = df.sort_values("RISK_PROB", ascending=False)
+
     rc_hits = rc_hits.head(50)
- 
-    if rc_hits.empty:
-        st.warning("No object found.")
+
+    with select_col:
+        if not rc_hits.empty:
+            rc_pick = st.selectbox(
+                "Choose an orbital object",
+                rc_hits.index,
+                format_func=lambda i: (
+                    f"{rc_hits.loc[i, 'OBJECT_NAME']} "
+                    f"({rc_hits.loc[i, 'NORAD_CAT_ID']})"
+                ),
+                key="rc_pick",
+            )
+        else:
+            rc_pick = None
+            st.selectbox(
+                "Choose an orbital object",
+                ["No matching objects"],
+                disabled=True,
+                key="rc_pick_empty",
+            )
+
+    st.divider()
+
+    if rc_pick is None:
+        st.warning("No matching object found. Try another search.")
+
     else:
-        rc_pick = rc2.selectbox(
-            "Matching objects",
-            rc_hits.index,
-            format_func=lambda i: f"{rc_hits.loc[i, 'OBJECT_NAME']} ({rc_hits.loc[i, 'NORAD_CAT_ID']})",
-            key="rc_pick",
-        )
         obj = df.loc[rc_pick]
         score = float(obj["RISK_PROB"])
         level = str(obj["RISK"])
         color = LEVEL_COLORS.get(level, "#38BDF8")
         higher_than = float((df["RISK_PROB"] < score).mean())
         dense = obj["CROWDING"] >= df["CROWDING"].quantile(0.75)
- 
-        left, right = st.columns([1, 1.5], gap="large")
- 
-        with left:
-            st.plotly_chart(gauge_fig(score, level), use_container_width=True)
-            html(f"""
-            <div style="text-align:center; margin-top:-10px;">
-                <span style="display:inline-block; padding:6px 18px; border-radius:999px;
-                             border:1px solid {color}; color:{color}; font-weight:700;
-                             letter-spacing:1px;">{html_escape(level.upper())} RISK</span>
-                <div style="color:#8DA5C2; font-size:13px; margin-top:10px;">
-                    Higher than {higher_than:.0%} of all tracked objects
-                </div>
-            </div>
-            """)
-            if dense:
+
+        st.markdown("### Risk assessment")
+
+        gauge_col, details_col = st.columns(
+            [0.9, 1.5], gap="large"
+        )
+
+        # RISK GAUGE CARD
+        with gauge_col:
+            with st.container(border=True):
+                st.markdown("#### Risk score")
+                st.caption("Estimated close-approach listing likelihood")
+
+                st.plotly_chart(
+                    gauge_fig(score, level),
+                    use_container_width=True,
+                    config={"displayModeBar": False},
+                )
+
                 html(f"""
-                <div style="margin-top:16px; padding:12px 14px; border-radius:12px;
-                            background:rgba(251,113,133,0.1); border:1px solid rgba(251,113,133,0.45);
-                            color:#FDA4AF; font-size:13px;">
-                    <b>High-density region.</b> {int(obj["CROWDING"]):,} objects share this
-                    altitude and inclination box.
-                </div>
-                """)
-            else:
-                html(f"""
-                <div style="margin-top:16px; padding:12px 14px; border-radius:12px;
-                            background:rgba(52,211,153,0.08); border:1px solid rgba(52,211,153,0.35);
-                            color:#6EE7B7; font-size:13px;">
-                    Not in the most crowded quarter of orbits ({int(obj["CROWDING"]):,} objects in its box).
-                </div>
-                """)
-            st.caption("The score is the estimated chance of appearing on a close-approach list. "
-                       "It is not a collision probability.")
- 
-        with right:
-            html(f"""
-            <div style="background:linear-gradient(145deg,#101B2C,#0B1422);
-                        border:1px solid rgba(120,160,200,0.25); border-radius:16px; padding:18px;">
-                <div style="font-size:11px; letter-spacing:2px; color:#8DA5C2;">OBJECT DETAILS</div>
-                <div style="font-size:22px; font-weight:700; color:#F1F5F9; margin:6px 0 2px;">
-                    {html_escape(str(obj["OBJECT_NAME"]))}
-                </div>
-                <div style="font-size:12px; color:#8DA5C2;">
-                    NORAD ID: {int(obj["NORAD_CAT_ID"])} · {html_escape(str(obj["OBJECT_TYPE"]))}
-                </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:16px;">
-                    <div><div style="color:#8195AD; font-size:11px;">PERIGEE</div>
-                         <div style="color:#E2E8F0; font-weight:600;">{obj["PERIGEE"]:,.1f} km</div></div>
-                    <div><div style="color:#8195AD; font-size:11px;">APOGEE</div>
-                         <div style="color:#E2E8F0; font-weight:600;">{obj["APOGEE"]:,.1f} km</div></div>
-                    <div><div style="color:#8195AD; font-size:11px;">INCLINATION</div>
-                         <div style="color:#E2E8F0; font-weight:600;">{obj["INCLINATION"]:.2f}°</div></div>
-                    <div><div style="color:#8195AD; font-size:11px;">AGE</div>
-                         <div style="color:#E2E8F0; font-weight:600;">{int(obj["AGE"])} years</div></div>
-                    <div><div style="color:#8195AD; font-size:11px;">SIZE</div>
-                         <div style="color:#E2E8F0; font-weight:600;">{html_escape(str(obj["SIZE"]))}</div></div>
-                    <div><div style="color:#8195AD; font-size:11px;">ON CLOSE-APPROACH LIST</div>
-                         <div style="color:#E2E8F0; font-weight:600;">{"Yes" if obj["FLAGGED"] == 1 else "No"}</div></div>
-                </div>
-                <div style="margin-top:14px; padding-top:10px; border-top:1px solid rgba(120,160,200,0.2);">
-                    <div style="font-size:11px; color:#8195AD;">ORBITAL ZONE</div>
-                    <div style="color:#38BDF8; font-weight:600; margin-top:3px;">
-                        {html_escape(str(obj["CLUSTER"]))}
+                <div style="text-align:center; padding:2px 0 14px;">
+                    <span style="
+                        display:inline-block;
+                        padding:6px 16px;
+                        border-radius:20px;
+                        border:1px solid {color};
+                        color:{color};
+                        font-size:12px;
+                        font-weight:700;
+                        letter-spacing:1px;">
+                        {html_escape(level.upper())} RISK
+                    </span>
+                    <div style="
+                        color:#94A3B8;
+                        font-size:12px;
+                        margin-top:12px;
+                        line-height:1.5;">
+                        Higher than <b style="color:#E2E8F0;">
+                        {higher_than:.0%}</b> of tracked objects
                     </div>
                 </div>
-            </div>
-            """)
- 
-            st.markdown("##### 5 nearest neighbours")
-            st.caption("Closest objects by orbit shape (perigee, apogee, inclination, eccentricity). "
-                       "Smaller distance means a more similar orbit.")
+                """)
+
+                if dense:
+                    html(f"""
+                    <div style="
+                        padding:12px 14px;
+                        border-radius:10px;
+                        background:rgba(251,113,133,0.08);
+                        border:1px solid rgba(251,113,133,0.28);
+                        color:#FDA4AF;
+                        font-size:12px;
+                        line-height:1.6;">
+                        <b style="font-size:13px;">
+                            High-density orbital region
+                        </b><br>
+                        {int(obj["CROWDING"]):,} objects share this
+                        altitude and inclination box.
+                    </div>
+                    """)
+                else:
+                    html(f"""
+                    <div style="
+                        padding:12px 14px;
+                        border-radius:10px;
+                        background:rgba(52,211,153,0.07);
+                        border:1px solid rgba(52,211,153,0.25);
+                        color:#6EE7B7;
+                        font-size:12px;
+                        line-height:1.6;">
+                        <b style="font-size:13px;">
+                            Lower-density orbital region
+                        </b><br>
+                        {int(obj["CROWDING"]):,} objects share this
+                        orbital box.
+                    </div>
+                    """)
+                # INTERPRETATION
+            st.caption(
+                            "Note: The listing score estimates the likelihood of appearing "
+                            "on a close-approach list. It is not a direct collision probability."
+                        )
+        # OBJECT DETAILS CARD
+        with details_col:
+            with st.container(border=True):
+                st.markdown("#### Object details")
+
+                st.markdown(
+                    f"### {html_escape(str(obj['OBJECT_NAME']))}"
+                )
+
+                st.caption(
+                    f"NORAD ID: {int(obj['NORAD_CAT_ID'])}  ·  "
+                    f"{html_escape(str(obj['OBJECT_TYPE']))}"
+                )
+
+                st.markdown("**Orbital characteristics**")
+
+                d1, d2, d3 = st.columns(3, gap="medium")
+
+                d1.metric("Perigee", f"{obj['PERIGEE']:,.1f} km")
+                d2.metric("Apogee", f"{obj['APOGEE']:,.1f} km")
+                d3.metric("Inclination", f"{obj['INCLINATION']:.2f}°")
+
+                st.markdown("---")
+                st.markdown("**Object information**")
+
+                d4, d5, d6 = st.columns(3, gap="medium")
+
+                d4.metric("Age", f"{int(obj['AGE'])} years")
+                d5.metric("Size", str(obj["SIZE"]))
+                d6.metric(
+                    "Close-approach list",
+                    "Yes" if obj["FLAGGED"] == 1 else "No",
+                )
+            
+                st.markdown("---")
+
+                st.markdown(
+                    f"""
+                    <div style="
+                        display:flex;
+                        justify-content:space-between;
+                        align-items:center;
+                        padding:3px 0;">
+                        <span style="color:#94A3B8;font-size:13px;">
+                            Orbital zone
+                        </span>
+                        <span style="
+                            color:#38BDF8;
+                            font-weight:600;
+                            font-size:13px;">
+                            {html_escape(str(obj['CLUSTER']))}
+                        </span>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+           
+
+        st.markdown("---")
+
+        # NEAREST ORBITAL NEIGHBOURS
+        st.markdown("### Nearest orbital neighbours")
+
+        st.caption(
+            "Objects with similar perigee, apogee, inclination and "
+            "eccentricity. Lower orbital distance indicates greater similarity."
+        )
+
+        with st.container(border=True):
+            neighbours = get_neighbours(df, rc_pick)
+
             st.dataframe(
-                get_neighbours(df, rc_pick),
+                neighbours,
                 use_container_width=True,
                 hide_index=True,
+                height=245,
             )
+        # INTERPRETATION
+        st.caption(
+                    "Note: The listing score estimates the likelihood of appearing "
+                    "on a close-approach list. It is not a direct collision probability."
+                )
+
+
+
 
 
 
