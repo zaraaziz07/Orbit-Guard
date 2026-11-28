@@ -6,7 +6,11 @@ import time
 from google.genai.errors import ServerError
 from google.genai.errors import ClientError
 
-MODEL_NAME = "gemini-3.8-flash"   
+MODELS = [
+    "gemini-3.7-flash",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",   # lightest, usually has the most free quota
+]
 
 RULES = """You are Mission Control, the assistant of OrbitGuard.
 Use ONLY the numbers and facts in the FACTS block. Never invent numbers, objects or dates.
@@ -58,10 +62,10 @@ def fallback_text(facts):
 
 
 
+
 @st.cache_data(show_spinner=False, ttl=3600)
 def _call(question, facts_json, history_text):
     client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-
     prompt = f"""FACTS:
 {facts_json}
 
@@ -70,32 +74,29 @@ RECENT CHAT:
 
 QUESTION: {question}"""
 
-    for attempt in range(3):
-        try:
-            reply = client.models.generate_content(
-                model=MODEL_NAME,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=RULES,
-                    temperature=0.2,
-                ),
-            )
+    last_error = None
+    for model in MODELS:
+        for attempt in range(2):
+            try:
+                reply = client.models.generate_content(
+                    model=model,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=RULES,
+                        temperature=0.2,
+                    ),
+                )
+                if reply.text:
+                    return reply.text
+                break  # empty answer, try next model
+            except ServerError as e:      # busy / overloaded
+                last_error = e
+                time.sleep(1.5)
+            except ClientError as e:      # quota finished (429), bad model name (404)
+                last_error = e
+                break                     # no point retrying, go to next model
+    raise last_error or RuntimeError("All models failed") 
 
-            if not reply.text:
-                raise ValueError("Empty Gemini response")
-
-            return reply.text
-
-        except ServerError:
-            if attempt == 2:
-                raise
-
-            time.sleep(2 ** (attempt + 1))
-
-
-
-
-import traceback
 
 
 def ask_mission_control(question, facts, history_text=""):
@@ -105,32 +106,6 @@ def ask_mission_control(question, facts, history_text=""):
             json.dumps(facts, indent=2),
             history_text
         )
-
-    except ClientError as e:
-        if getattr(e, "status_code", None) == 429:
-            q = question.lower()
-
-            if "score" in q or "risk" in q:
-                o = facts["object"]
-                return (
-                    f"{o['name']} has a risk score of "
-                    f"{o['risk_score']} ({o['risk_level']}). "
-                    "This score estimates the chance of appearing "
-                    "on a CelesTrak close-approach list. "
-                    "It is NOT the probability of a collision."
-                )
-
-            return (
-                "Mission Control has reached its daily Gemini "
-                "API limit. Please try again after the quota resets. "
-                "You can still explore the object's information "
-                "in the Risk Checker."
-            )
-
-        print("Gemini API error:", e)
-        return "Mission Control is temporarily unavailable."
-
     except Exception as e:
-        print("Unexpected Gemini error:", e)
-        return "Mission Control encountered an unexpected error."
-
+        print("Gemini failed:", e)
+        return fallback_text(facts)
