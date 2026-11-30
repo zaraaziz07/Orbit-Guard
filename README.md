@@ -1,222 +1,217 @@
-<!--
-  OrbitGuard — Orbital Intelligence
-  Project documentation
--->
-
 <div align="center">
 
-# 🛰️ OrbitGuard
+# 🛰️ ORBITGUARD
 
-### Orbital Congestion & Close-Approach Risk Explorer
+### SPACE SITUATIONAL AWARENESS • ORBITAL INTELLIGENCE
 
-**Turning satellite-catalog data and machine learning into an interactive view of Earth's crowded orbital environment.**
-
-[![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Built%20with-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![Plotly](https://img.shields.io/badge/Visualizations-Plotly-3F4F75?logo=plotly&logoColor=white)](https://plotly.com/python/)
-[![scikit--learn](https://img.shields.io/badge/ML-scikit--learn-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
-[![License](https://img.shields.io/badge/License-Not%20specified-lightgrey)](#license)
+**Explore Earth's crowded orbital environment. Understand orbital patterns. Investigate close-approach indicators.**
 
 <br/>
 
-[Explore the Repository](https://github.com/zaraaziz07/Orbit-Guard)
-&nbsp; • &nbsp;
-[Deploy with Streamlit](https://share.streamlit.io/deploy?repository=zaraaziz07/Orbit-Guard&branch=main&mainModule=app.py)
-&nbsp; • &nbsp;
-[Report an Issue](https://github.com/zaraaziz07/Orbit-Guard/issues)
+<a href="https://orbit-guard-tfyuemwqg6kmis98kvuphr.streamlit.app/">
+  <img src="https://img.shields.io/badge/🚀_LAUNCH_LIVE_DEMO-Visit_OrbitGuard-16A6C7?style=for-the-badge&labelColor=101827" alt="Launch OrbitGuard live demo"/>
+</a>
+&nbsp;
+<a href="https://github.com/zaraaziz07/Orbit-Guard">
+  <img src="https://img.shields.io/badge/VIEW_SOURCE-GitHub-202B3C?style=for-the-badge&logo=github&logoColor=white" alt="View source on GitHub"/>
+</a>
+
+<br/><br/>
+
+<img src="assets/OrbitMap.png" alt="OrbitGuard — interactive orbital map" width="100%"/>
 
 <br/>
 
-<img src="assets/OrbitMap.png" alt="OrbitGuard — interactive orbital map dashboard" width="92%"/>
+<img src="https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"/>
+<img src="https://img.shields.io/badge/Streamlit-App-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit"/>
+<img src="https://img.shields.io/badge/Plotly-3D_Visuals-3F4F75?style=flat-square&logo=plotly&logoColor=white" alt="Plotly"/>
+<img src="https://img.shields.io/badge/scikit--learn-Machine_Learning-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="scikit-learn"/>
+<img src="https://img.shields.io/badge/Google_Gemini-AI_Assistant-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" alt="Google Gemini"/>
 
-<sub>Explore the orbital environment, inspect satellite objects, and investigate model-based risk indicators.</sub>
+<br/>
+
+*An interactive data-science project bringing satellite catalog analysis, machine learning, orbital visualisation, and AI-assisted exploration together.*
 
 </div>
 
 ---
 
-## ✨ What is OrbitGuard?
+## ✦ Mission briefing
 
-OrbitGuard is an interactive **space situational awareness** dashboard built with Python and Streamlit. It explores satellite-catalog data to make orbital congestion and close-approach listing indicators easier to understand.
+OrbitGuard is a **space situational awareness dashboard** built with Python and Streamlit. It uses prepared satellite-catalog data and machine-learning outputs to help explore orbital congestion and identify objects with elevated close-approach-list scores.
 
-The application brings data exploration, machine-learning outputs, orbital-neighbour analysis, and an AI-assisted explanation interface into one place. A rotating 3D Earth visualization provides the entry point; dedicated workspaces let users investigate individual objects and model results.
+Rather than presenting raw data alone, OrbitGuard turns the analysis into an interactive experience: a rotating 3D Earth, searchable object intelligence, orbital-neighbour insights, an AI assistant, and a model evaluation workspace.
 
-> **Important:** OrbitGuard's risk score estimates an object's likelihood of appearing on a close-approach list. It is **not** a physical collision probability, conjunction warning, or real-time orbital prediction. The orbital visualization is a data-driven representation, not a live satellite-tracking feed.
+<table>
+<tr>
+<td width="25%" align="center">
+<h3>🌍</h3>
+<strong>Orbit Map</strong><br/>
+<sub>Explore the orbital landscape</sub>
+</td>
+<td width="25%" align="center">
+<h3>🎯</h3>
+<strong>Risk Checker</strong><br/>
+<sub>Investigate individual objects</sub>
+</td>
+<td width="25%" align="center">
+<h3>🤖</h3>
+<strong>Mission Control</strong><br/>
+<sub>Ask questions about the data</sub>
+</td>
+<td width="25%" align="center">
+<h3>🧪</h3>
+<strong>Model Lab</strong><br/>
+<sub>Explore model performance</sub>
+</td>
+</tr>
+</table>
 
-## 🚀 Explore the application
+> **A note on interpretation:** OrbitGuard's risk score estimates the likelihood of an object appearing on a close-approach list. It is **not a collision probability**, a conjunction warning, or a real-time orbital prediction. The displayed orbital positions are a data-driven visualisation, not live satellite tracking.
 
-| Workspace | What you can do |
-|---|---|
-| **Orbit Map** | Explore a rotating 3D Earth with satellite markers, view high-level catalog metrics, and open the satellite catalog. |
-| **Risk Checker** | Search by object name or NORAD catalog ID, inspect a risk score and orbital characteristics, and find the five nearest orbital neighbours. |
-| **Ask Mission Control** | Ask questions about a selected object, use suggested prompts, and receive concise explanations grounded in the selected object's data. |
-| **Model Lab** | Review classification metrics, a confusion matrix, feature importance, risk-level flag rates, model comparisons, and supporting experiment figures. |
+## ✧ Explore the experience
 
-### 🪐 Orbit Map
+### 01 — Orbit Map
+<sub>THE BIG PICTURE</sub>
 
-The Orbit Map is the dashboard's visual overview. It renders Earth as a 3D Plotly surface and places satellite markers using orbital characteristics such as perigee and inclination. The globe rotates automatically and pauses while the pointer is over it.
+Explore a rotating 3D Earth surrounded by satellite markers. Orbital positions are generated from catalog characteristics such as perigee and inclination. Hovering over the globe pauses its rotation.
 
-<img src="assets/OrbitMap.png" alt="Orbit Map — rotating Earth and satellite distribution" width="100%"/>
+<img src="assets/OrbitMap.png" alt="Orbit Map dashboard" width="100%"/>
 
-### 🎯 Risk Checker
+### 02 — Risk Checker
+<sub>OBJECT-LEVEL INTELLIGENCE</sub>
 
-Find an object by name or NORAD ID and inspect its estimated close-approach listing risk. The view includes a gauge, risk category, percentile comparison, orbital density context, object details, and similar orbital neighbours.
+Search for an object by name or NORAD catalog ID. Inspect its close-approach-list score, risk category, orbital characteristics, crowding context, and five nearest orbital neighbours.
 
-<img src="assets/RiskChecker.png" alt="Risk Checker — object risk assessment and orbital details" width="100%"/>
+<img src="assets/RiskChecker.png" alt="Risk Checker dashboard" width="100%"/>
 
-### 🤖 Ask Mission Control
+### 03 — Ask Mission Control
+<sub>YOUR AI-ASSISTED EXPLORATION DESK</sub>
 
-The AI assistant answers questions using a structured facts block for the selected object and project. It includes quick prompts for explaining risk, understanding the score, and interpreting crowded orbital regions. Gemini is used when configured; a deterministic fallback response keeps the interface useful when the model call fails.
+Ask questions about a selected object in plain language. Use suggested prompts to understand its score or orbital neighbourhood. The Gemini-powered assistant is grounded in the application's structured facts; a fallback response is available if the model service is unavailable.
 
-<img src="assets/AskMissionControl.png" alt="Ask Mission Control — AI-assisted satellite information" width="100%"/>
+<img src="assets/AskMissionControl.png" alt="Ask Mission Control chat interface" width="100%"/>
 
-### 🧪 Model Lab
+### 04 — Model Lab
+<sub>BEHIND THE PREDICTIONS</sub>
 
-Explore the machine-learning work behind the dashboard: test-set classification metrics, confusion matrix, feature importance, risk-level flag rates, model summaries, and experiment plots.
+Explore saved model evaluation results, including classification metrics, a confusion matrix, feature importance, risk-level flag rates, model comparisons, and supporting experiment visualisations.
 
-<img src="assets/ModelLab.png" alt="Model Lab — machine-learning metrics and model visualizations" width="100%"/>
+<img src="assets/ModelLab.png" alt="Model Lab analytics dashboard" width="100%"/>
 
 <details>
-<summary><strong>What is included in the Model Lab?</strong></summary>
+<summary><strong>Explore the Model Lab contents</strong></summary>
 
-- Accuracy, precision, recall, and F1 score derived from the stored Random Forest confusion matrix.
-- Random Forest feature-importance visualization.
-- Close-approach-list flag rates across Low, Medium, and High risk categories.
-- A model comparison table covering DBSCAN, KNN neighbours, KNN classification, Random Forest, and linear regression.
-- Supporting figures for DBSCAN clustering, KNN parameter selection, PCA, and regression.
+- Accuracy, precision, recall, and F1 score from the stored Random Forest confusion matrix.
+- Feature-importance visualisation.
+- Close-approach-list flag rates across risk categories.
+- A comparison of DBSCAN, KNN neighbours, KNN classification, Random Forest, and linear regression.
+- Supporting figures for clustering, KNN parameter selection, PCA, and regression.
 
-The dashboard displays saved experiment results; it does not retrain every model whenever the Streamlit app is opened.
+The dashboard displays saved experiment outputs; it does not retrain every model each time the app opens.
 
 </details>
 
 ---
 
-## 🧠 How it works
+## ✦ Under the hood
 
-At a high level, OrbitGuard combines a prepared satellite catalog, analysis outputs, pre-trained model artifacts, and a Streamlit interface.
+OrbitGuard brings together data preparation, exploratory analysis, machine-learning experiments, and a Streamlit interface.
 
 ```mermaid
 flowchart TD
-    A["Satellite catalog & SOCRATES data"] --> B["Data preparation notebooks"]
-    B --> C["Cleaned / engineered datasets"]
-    C --> D["Clustering & machine-learning experiments"]
-    D --> E["Saved results and model artifacts"]
-    E --> F["Streamlit application"]
-    F --> G["Orbit Map"]
-    F --> H["Risk Checker"]
-    F --> I["Ask Mission Control"]
-    F --> J["Model Lab"]
-    H --> K["Nearest-neighbour analysis"]
-    I --> L["Gemini API (optional)"]
-    L --> M["Grounded answer or fallback"]
+    A["Satellite catalog + SOCRATES data"] --> B["Data cleaning & preparation"]
+    B --> C["Feature engineering"]
+    C --> D["Clustering & ML experiments"]
+    D --> E["Saved datasets & model artifacts"]
+    E --> F["OrbitGuard · Streamlit"]
+    F --> G["🌍 Orbit Map"]
+    F --> H["🎯 Risk Checker"]
+    F --> I["🤖 Mission Control"]
+    F --> J["🧪 Model Lab"]
+    H --> K["Nearest orbital neighbours"]
+    I --> L["Gemini API · optional"]
+    L --> M["Grounded answer / fallback"]
 ```
 
-### Risk interpretation
+### Machine-learning methods
 
-The application groups model scores into three display categories:
-
-| Risk level | Score range |
-|---|---:|
-| Low | Below 0.30 |
-| Medium | 0.30–0.60 |
-| High | Above 0.60 |
-
-These categories describe the model's close-approach-list indicator. They should not be interpreted as collision-risk thresholds.
-
-### Machine-learning methods represented
-
-| Method | Role in the project |
+| Technique | Purpose in OrbitGuard |
 |---|---|
-| **DBSCAN** | Identifies dense orbital regions and isolated objects. |
+| **DBSCAN** | Groups dense orbital regions and identifies isolated objects. |
 | **KNN neighbours** | Finds objects with similar scaled orbital characteristics. |
 | **KNN classifier** | Classifies whether an object is flagged. |
-| **Random Forest** | Predicts the close-approach-list flag and provides feature-importance values. |
-| **Linear Regression** | Experiments with predicting log-transformed SOCRATES pair probability. |
-| **PCA** | Provides a lower-dimensional view of the feature space. |
+| **Random Forest** | Predicts the close-approach-list flag and provides feature importance. |
+| **Linear Regression** | Experiments with log-transformed SOCRATES pair probability. |
+| **PCA** | Explores the feature space in reduced dimensions. |
 
----
+### Understanding the displayed risk levels
 
-## 🛠️ Technology stack
+| Level | Score |
+|:---:|:---:|
+| 🟢 **Low** | Below 0.30 |
+| 🟡 **Medium** | 0.30–0.60 |
+| 🔴 **High** | Above 0.60 |
+
+These are the application's score categories, **not physical collision-risk thresholds**.
+
+## ✦ Technology constellation
 
 <div align="center">
 
-| Area | Technologies |
-|---|---|
-| Application | Python, Streamlit |
-| Data handling | Pandas, NumPy |
-| Machine learning | scikit-learn, Joblib / serialized model artifacts |
-| Interactive charts | Plotly |
-| Image processing | Pillow |
-| AI assistant | Google Gemini API via `google-genai` |
-| Data exploration | Jupyter Notebook |
-| UI styling | Custom CSS, Streamlit components |
+| Layer | Tools |
+|:---|:---|
+| **Application** | Python · Streamlit |
+| **Data processing** | Pandas · NumPy |
+| **Machine learning** | scikit-learn · saved model artifacts |
+| **Interactive visualisation** | Plotly |
+| **AI assistant** | Google Gemini API · google-genai |
+| **Image processing** | Pillow |
+| **Research & experiments** | Jupyter Notebook |
+| **Interface styling** | Custom CSS · Streamlit components |
 
 </div>
 
-### Key dependencies
+See [`requirements.txt`](requirements.txt) for the project's dependency list.
 
-The complete dependency list is maintained in [`requirements.txt`](requirements.txt).
-
-- **streamlit** — dashboard, tabs, controls, chat interface, and data display.
-- **pandas / numpy** — catalog loading, filtering, feature preparation, and calculations.
-- **scikit-learn** — scaling, nearest-neighbour analysis, and machine-learning workflows.
-- **plotly** — interactive 3D globe, gauges, and analytical charts.
-- **google-genai** — optional Gemini-powered Mission Control assistant.
-- **pillow** — Earth texture processing for the globe.
-- **matplotlib** — supporting analysis and notebook visualizations.
-- **requests / beautifulsoup4** — data collection and scraping workflows.
-
----
-
-## 📁 Repository structure
+## ✦ Project structure
 
 ```text
 Orbit-Guard/
 │
-├── app.py                         # Main Streamlit application and four workspaces
-├── ai_assistant.py                # Gemini assistant, prompt rules, facts and fallback
-├── data_loader.py                 # Cached loading and preparation of app data
-├── globe.py                       # 3D Earth, orbital coordinates and rotation HTML
-├── risk_tools.py                  # Risk charts, metrics and nearest-neighbour logic
-├── style.css                      # Custom dark, space-inspired interface
+├── app.py                         # Main Streamlit app and workspaces
+├── ai_assistant.py                # Gemini assistant and fallback logic
+├── data_loader.py                 # Cached application data loading
+├── globe.py                       # 3D Earth and orbital visualisation
+├── risk_tools.py                  # Risk metrics, charts and neighbour tools
+├── style.css                      # Custom application styling
 ├── requirements.txt               # Python dependencies
 │
 ├── .streamlit/
-│   └── config.toml                # Streamlit theme configuration
+│   └── config.toml                # Streamlit configuration
 │
-├── assets/
-│   ├── OrbitMap.png               # Orbit Map screenshot
-│   ├── RiskChecker.png            # Risk Checker screenshot
-│   ├── AskMissionControl.png      # Mission Control screenshot
-│   ├── ModelLab.png               # Model Lab screenshot
-│   ├── earth.jpg                  # Earth texture used by the globe
-│   ├── satellite_left.png         # Decorative satellite artwork
-│   └── satellite_right.png        # Decorative satellite artwork
+├── assets/                        # Screenshots and visual assets
+│   ├── OrbitMap.png
+│   ├── RiskChecker.png
+│   ├── AskMissionControl.png
+│   ├── ModelLab.png
+│   ├── earth.jpg
+│   └── satellite_*.png
 │
-├── data/
-│   ├── Satcat_clean.csv           # Cleaned satellite catalog
-│   ├── labeled.csv                # Labeled data for analysis
-│   ├── orbitguard_results.csv     # Prepared results consumed by the app
-│   ├── socrates_pairs.csv         # SOCRATES close-approach pair data
-│   └── socrates_pairs_2026-11-18.csv
-│
-├── models/
-│   ├── *.pkl                      # Saved classifiers, scalers and feature metadata
-│   └── images/                    # Model evaluation and dimensionality-reduction plots
-│
-├── figures/                       # EDA and regression figures
-│
-└── notebooks/
-    ├── 01_data_cleaning.ipynb      # Satellite catalog cleaning
-    ├── 02_socrates_scraping.ipynb  # SOCRATES data collection/preparation
-    ├── 03_eda.ipynb                # Exploratory data analysis
-    ├── 04_models.ipynb             # Clustering and classification experiments
-    └── 04_regression.ipynb         # Regression experiments
+├── data/                           # Prepared satellite and SOCRATES datasets
+├── models/                         # Saved models and evaluation images
+├── figures/                        # Analysis and regression figures
+└── notebooks/                      # Data preparation and ML experiments
+    ├── 01_data_cleaning.ipynb
+    ├── 02_socrates_scraping.ipynb
+    ├── 03_eda.ipynb
+    ├── 04_models.ipynb
+    └── 04_regression.ipynb
 ```
 
 ---
 
-## ⚙️ Installation
+## ✦ Get OrbitGuard running locally
 
 ### 1. Clone the repository
 
@@ -225,16 +220,16 @@ git clone https://github.com/zaraaziz07/Orbit-Guard.git
 cd Orbit-Guard
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a virtual environment
 
-**Windows (PowerShell)**
+**Windows · PowerShell**
 
 ```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux**
+**macOS · Linux**
 
 ```bash
 python3 -m venv venv
@@ -248,174 +243,150 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Configure the optional Gemini assistant
+### 4. Configure Mission Control (optional)
 
-Mission Control uses the Google Gemini API. To enable live AI-generated answers, create:
-
-```text
-.streamlit/secrets.toml
-```
-
-Add your API key:
+To enable Gemini-powered answers, create a file at `.streamlit/secrets.toml`:
 
 ```toml
 GEMINI_API_KEY = "your_google_gemini_api_key"
 ```
 
-Keep this file private. It is excluded from Git through `.gitignore`. **Never commit API keys or other credentials.**
+Keep your API key private. Add it to Streamlit Community Cloud's **Secrets** settings for the deployed app; never commit credentials to Git.
 
-If no valid key is configured, or the Gemini request fails, Mission Control falls back to a short response based on the selected object's stored facts.
+If Gemini is not configured or a request fails, Mission Control can return its built-in facts-based fallback response.
 
-### 5. Run OrbitGuard
+### 5. Launch
 
 ```bash
 streamlit run app.py
 ```
 
-Streamlit will print a local URL (usually `http://localhost:8501`) in the terminal. Open it in your browser.
+Open the local URL printed in your terminal (typically `http://localhost:8501`).
 
 ---
 
-## 🧭 Using OrbitGuard
+## ✦ How to use it
 
-1. **Open Orbit Map** to get an overview of the orbital catalog and explore the rotating globe.
-2. **Open Risk Checker** and search by satellite/object name or NORAD ID.
-3. **Select a result** to view its risk score, orbital parameters, crowding context, and nearest orbital neighbours.
-4. **Open Ask Mission Control**, select an object, and ask a question or choose one of the suggested prompts.
-5. **Open Model Lab** to inspect the evaluation metrics, model comparisons, and experiment figures.
+1. Start at **Orbit Map** to explore the satellite distribution.
+2. Open **Risk Checker** and search for an object by name or NORAD ID.
+3. Select an object to inspect its score, orbital details, and nearest neighbours.
+4. Open **Ask Mission Control** to ask questions about that selected object.
+5. Visit **Model Lab** to explore the model evaluation and supporting experiments.
 
 <details>
-<summary><strong>Example questions for Mission Control</strong></summary>
+<summary><strong>Try asking Mission Control…</strong></summary>
 
 - Explain this object's risk score in simple words.
-- What does the score mean, and what does it not mean?
+- What does this score mean — and what does it not mean?
 - Why is this object's orbital zone crowded?
 - How do this object's perigee and inclination compare with its neighbours?
 
 </details>
 
----
+## ✦ Data, evaluation & limitations
 
-## 📊 Data, models & interpretation
+- **Prepared data:** the main application reads `data/orbitguard_results.csv`; the repository also contains datasets and notebooks documenting the broader workflow.
+- **Not live tracking:** the application uses repository data and saved results. It does not continuously ingest live satellite positions.
+- **Not collision probability:** a high score does not mean that a collision is likely or imminent.
+- **Model context:** the assistant's facts block notes that most scores come from a model trained on 80% of the same object set.
+- **Class imbalance:** accuracy alone can be misleading. Precision, recall, F1, and the confusion matrix provide additional context.
+- **Saved experiments:** Model Lab displays stored experiment outputs; retraining notebooks may produce different results depending on data and settings.
 
-OrbitGuard's repository contains the prepared data files, analysis notebooks, saved model artifacts, and figures used by the dashboard. The main application loads `data/orbitguard_results.csv`; the notebooks document the broader cleaning, exploratory analysis, SOCRATES preparation, model experiments, and regression workflow.
+## ✦ Deployment
 
-A few interpretation details matter:
+OrbitGuard is deployed on **Streamlit Community Cloud**.
 
-- **Not live tracking:** the dashboard uses repository data and saved results. It does not continuously ingest live satellite positions.
-- **Not a collision probability:** a high listing score does not mean that a collision is likely or imminent.
-- **Model limitations:** the assistant's own facts block describes the scores as model-derived indicators and notes that most scores come from a model trained on 80% of the same object set.
-- **Evaluation matters:** class imbalance makes accuracy alone insufficient. Review precision, recall, and F1 alongside the confusion matrix.
-- **Saved results:** the Model Lab reports stored experiment outputs. Re-running notebooks may produce different results depending on data and training settings.
+<div align="center">
 
----
+### Ready for launch?
 
-## 🖼️ Screenshots
+<a href="https://orbit-guard-tfyuemwqg6kmis98kvuphr.streamlit.app/">
+  <img src="https://img.shields.io/badge/OPEN_ORBITGUARD-Live_Application-16A6C7?style=for-the-badge&logo=streamlit&logoColor=white" alt="Open live OrbitGuard application"/>
+</a>
 
-All four application screenshots are stored in the repository and embedded above. Open any image directly:
+<br/><br/>
 
-| Screen | Screenshot |
-|---|---|
-| Orbit Map | [assets/OrbitMap.png](assets/OrbitMap.png) |
-| Risk Checker | [assets/RiskChecker.png](assets/RiskChecker.png) |
-| Ask Mission Control | [assets/AskMissionControl.png](assets/AskMissionControl.png) |
-| Model Lab | [assets/ModelLab.png](assets/ModelLab.png) |
+<a href="https://orbit-guard-tfyuemwqg6kmis98kvuphr.streamlit.app/">orbit-guard-tfyuemwqg6kmis98kvuphr.streamlit.app</a>
 
----
+</div>
 
-## ☁️ Deployment
-
-OrbitGuard is structured as a Streamlit application with `app.py` as its entry point.
-
-### Deploy to Streamlit Community Cloud
-
-1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/).
-2. Select **Create app** and connect your GitHub account if prompted.
-3. Choose the `zaraaziz07/Orbit-Guard` repository.
-4. Select the `main` branch and set the main file path to `app.py`.
-5. Add `GEMINI_API_KEY` under the app's **Secrets** settings if you want the AI assistant enabled.
-6. Deploy and wait for the build to complete.
-
-[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=zaraaziz07/Orbit-Guard&branch=main&mainModule=app.py)
-
-> **Live application URL:** Add your deployed Streamlit URL here once the app is published. A deployment link cannot be confirmed from the repository contents currently available.
+To deploy your own instance, connect the GitHub repository to [Streamlit Community Cloud](https://share.streamlit.io/), select branch `main`, set the app entry point to `app.py`, and configure `GEMINI_API_KEY` in the app's Secrets if required.
 
 ---
 
-## 🔐 Configuration & troubleshooting
+## ✦ Troubleshooting
 
 <details>
-<summary><strong>Gemini assistant does not answer with AI-generated text</strong></summary>
+<summary><strong>Mission Control is not returning Gemini answers</strong></summary>
 
-- Confirm that `.streamlit/secrets.toml` exists locally.
-- Check that the key is named exactly `GEMINI_API_KEY`.
-- Verify that the API key is active and has available quota.
-- On Streamlit Community Cloud, add the key in the app's Secrets settings rather than committing a secrets file.
+- Check that `.streamlit/secrets.toml` exists for local runs.
+- Confirm the secret is named exactly `GEMINI_API_KEY`.
+- Check that the API key is active and has available quota.
+- For the deployed app, configure the key in Streamlit Community Cloud → App settings → Secrets.
 
-The app includes a fallback response when Gemini is unavailable.
+The application includes a fallback response when Gemini is unavailable.
 
 </details>
 
 <details>
-<summary><strong>Application cannot find its data or image files</strong></summary>
+<summary><strong>Data or image files cannot be found</strong></summary>
 
-Run Streamlit from the repository root (the directory containing `app.py`). The application uses relative paths such as `data/orbitguard_results.csv` and `assets/earth.jpg`.
+Run Streamlit from the repository root — the directory containing `app.py`. The application uses relative paths such as `data/orbitguard_results.csv` and `assets/earth.jpg`.
 
 </details>
 
 <details>
-<summary><strong>Dependency or environment issues</strong></summary>
+<summary><strong>Dependency or environment errors</strong></summary>
 
-Activate the intended virtual environment, then run:
+Activate your virtual environment and reinstall the dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-If installation still fails, check that the Python version supported by the installed package releases is being used.
-
 </details>
 
----
+## ✦ Future possibilities
 
-## 🗺️ Future directions
+- Regularly refreshed orbital elements with clear data timestamps.
+- Time-aware orbit propagation and validated conjunction-analysis workflows.
+- Stronger model evaluation with leakage checks, temporal validation, and calibration.
+- Exportable object reports and richer catalog filters.
+- More assistant explanations with source references and additional safeguards.
 
-Potential extensions for the project include:
+*These are potential extensions, not features currently claimed by the application.*
 
-- Integrating regularly refreshed orbital elements and clearly timestamped data updates.
-- Adding time-aware orbit propagation and validated conjunction-analysis workflows.
-- Improving model evaluation with leakage checks, temporal validation, calibration, and more robust baselines.
-- Adding exportable object reports and richer filtering for the satellite catalog.
-- Expanding the Mission Control assistant with source references and additional safeguards.
+## ✦ Contributing
 
-These are possible next steps, not claims about functionality already implemented.
-
----
-
-## 🤝 Contributing
-
-Suggestions, bug reports, and improvements are welcome.
+Ideas and improvements are welcome.
 
 1. Fork the repository.
-2. Create a feature branch: `git checkout -b feature/your-feature`.
+2. Create a branch: `git checkout -b feature/your-feature`.
 3. Commit your changes: `git commit -m "Add your feature"`.
-4. Push the branch: `git push origin feature/your-feature`.
-5. Open a pull request.
+4. Push your branch and open a pull request.
 
-For bugs or feature ideas, use [GitHub Issues](https://github.com/zaraaziz07/Orbit-Guard/issues).
+Found an issue? [Open a GitHub Issue](https://github.com/zaraaziz07/Orbit-Guard/issues).
 
-## 📄 License
+## ✦ License
 
-No license file was present in the repository when this README was prepared. Unless a license is added, the project should not be assumed to grant permission for reuse, modification, or redistribution.
+No license file was present when this README was updated. Until a license is added, do not assume that reuse, modification, or redistribution is permitted.
 
 ---
 
 <div align="center">
 
-**OrbitGuard — Explore the orbital environment. Understand the signals.**
+### ORBITGUARD
 
-Built with Python, data science, and a little space curiosity. 🚀
+**Explore the orbital environment. Understand the signals.**
 
-[Back to top](#-orbitguard)
+Built with Python, data science, and a little space curiosity. 🌌
+
+<br/>
+
+<a href="https://orbit-guard-tfyuemwqg6kmis98kvuphr.streamlit.app/">LAUNCH DEMO</a>
+&nbsp; · &nbsp;
+<a href="https://github.com/zaraaziz07/Orbit-Guard">SOURCE CODE</a>
+&nbsp; · &nbsp;
+<a href="#-mission-briefing">BACK TO TOP ↑</a>
 
 </div>
